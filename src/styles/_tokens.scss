@@ -1,0 +1,24 @@
+@mixin tokens {
+  --page: light-dark(#f6f8f7, #0f1917);
+  --surface: light-dark(#fff, #182522);
+  --ink: light-dark(#102b26, #f0faf7);
+  --muted: light-dark(#506560, #b1c8c1);
+  --line: light-dark(#dce5e1, #364a45);
+  --accent: light-dark(#00664d, #7be6be);
+  --tint: light-dark(#e0f8ed, #144839);
+  --danger: light-dark(#90280e, #ffc3ae);
+  --warning: light-dark(#ffebe4, #572713);
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --radius: 1.5rem;
+  --mat-sys-primary: var(--accent);
+  --mat-sys-on-primary: var(--surface);
+}
+@mixin frame($width) {
+  width: min($width, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+@mixin desktop {
+  @media (min-width: 46rem) {
+    @content;
+  }
+}

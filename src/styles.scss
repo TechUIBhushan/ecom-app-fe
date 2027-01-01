@@ -1,0 +1,103 @@
+@use '@angular/material' as mat;
+@use './styles/tokens';
+
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+}
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: mat.$green-palette,
+      typography: 'DM Sans',
+      density: 0,
+    )
+  );
+  @include tokens.tokens;
+  font:
+    100%/1.5 'DM Sans',
+    sans-serif;
+  background: var(--page);
+  color: var(--ink);
+}
+[data-theme='light'] {
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+main:focus {
+  outline: none;
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.enter {
+  animation: appear 200ms ease-out;
+}
+.leave {
+  animation: appear 150ms reverse ease-in;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+::view-transition-group(*) {
+  animation-duration: 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*) {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.icon {
+  display: inline-block;
+  background: currentColor;
+  width: 1.3rem;
+  height: 1.3rem;
+  mask: center/contain no-repeat;
+  flex: none;
+  @each $name in shopping-bag, sun, moon, refresh-cw, server, layers, check, triangle-alert, clock-3
+  {
+    &.#{$name} {
+      mask-image: url('lucide-static/icons/#{$name}.svg');
+    }
+  }
+}
