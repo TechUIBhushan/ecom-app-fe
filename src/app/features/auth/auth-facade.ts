@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthStore } from '../../core/auth/auth-store';
 import { AuthService } from '../../core/generated/services/auth.service';
@@ -60,6 +60,7 @@ function errorMessage(error: unknown) {
 @Injectable()
 export class AuthFacade {
   private readonly api = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly store = inject(AuthStore);
   private readonly manager = inject(SessionManager);
@@ -81,6 +82,13 @@ export class AuthFacade {
     }
   }
 
+  private destination() {
+    const next = this.route.snapshot.queryParamMap.get('next');
+    return next && /^\/(cart|checkout|products\/[a-f0-9]{24}|payment\/[a-f0-9]{24})$/.test(next)
+      ? next
+      : '/account';
+  }
+
   private async perform(mode: Mode, { email, password, name, token, code }: Fields) {
     switch (mode) {
       case 'login': {
@@ -91,7 +99,7 @@ export class AuthFacade {
           return;
         }
         this.store.setSession(data);
-        await this.router.navigateByUrl('/account');
+        await this.router.navigateByUrl(this.destination());
         return;
       }
       case 'challenge': {
@@ -100,7 +108,7 @@ export class AuthFacade {
         );
         if (!('accessToken' in data)) throw new Error('Missing session');
         this.store.setSession(data);
-        await this.router.navigateByUrl('/account');
+        await this.router.navigateByUrl(this.destination());
         return;
       }
       case 'register':

@@ -1,0 +1,156 @@
+<h1>Checkout</h1>
+@if (checkout.busy()) {
+  <p role="status">Updating checkout…</p>
+}
+@if (checkout.error()) {
+  <p class="alert" role="alert">{{ checkout.error() }}</p>
+}
+@if (checkout.attempt(); as attempt) {
+  <section class="panel stack">
+    <h2>Resume checkout</h2>
+    @if (attempt.placement) {
+      <p>Order reserved until {{ attempt.placement.expiresAt | date: 'shortTime' : 'UTC' }} UTC.</p>
+    }
+    <div>
+      <button matButton="filled" (click)="checkout.place()" [disabled]="checkout.busy()">
+        Resume checkout
+      </button>
+    </div>
+  </section>
+} @else if (checkout.cart.bag()?.items?.length) {
+  <ol class="steps" aria-label="Checkout progress">
+    <li [attr.aria-current]="checkout.step() === 1 ? 'step' : null">Shipping address</li>
+    <li [attr.aria-current]="checkout.step() === 2 ? 'step' : null">Delivery and totals</li>
+    <li [attr.aria-current]="checkout.step() === 3 ? 'step' : null">Payment</li>
+  </ol>
+  <section class="panel stack" animate.enter="enter">
+    @switch (checkout.step()) {
+      @case (1) {
+        <h2>Shipping address</h2>
+        @if (checkout.addresses().length) {
+          <fieldset>
+            <legend>Saved addresses</legend>
+            @for (address of checkout.addresses(); track address.id) {
+              <label class="line"
+                ><input
+                  type="radio"
+                  name="address"
+                  [checked]="checkout.selected() === address.id"
+                  (change)="checkout.selected.set(address.id)"
+                />
+                {{ address.recipient }} · {{ address.line1 }}, {{ address.city }}
+                {{ address.postalCode }}</label
+              >
+            }
+          </fieldset>
+          @if (checkout.cursor()) {
+            <div>
+              <button matButton (click)="checkout.more()" [disabled]="checkout.busy()">
+                Load more addresses
+              </button>
+            </div>
+          }
+        }
+        @if (adding() || !checkout.addresses().length) {
+          <form class="stack" novalidate (submit)="$event.preventDefault(); save()">
+            <div class="form-grid">
+              @for (field of fields; track field.key) {
+                <label [for]="field.key"
+                  >{{ field.label }}
+                  <input
+                    [id]="field.key"
+                    [autocomplete]="field.autocomplete"
+                    [formField]="addressForm[field.key]"
+                    [attr.aria-invalid]="
+                      addressForm[field.key]().touched() && addressForm[field.key]().invalid()
+                    "
+                    [attr.aria-describedby]="field.key + '-error'"
+                  />
+                  <small data-field-error [id]="field.key + '-error'">
+                    @if (addressForm[field.key]().touched()) {
+                      {{ addressForm[field.key]().errors()[0]?.message }}
+                    }
+                  </small>
+                </label>
+              }
+            </div>
+            <div>
+              <button matButton="outlined" [disabled]="checkout.busy()" type="submit">
+                Save address
+              </button>
+            </div>
+          </form>
+        } @else {
+          <div><button matButton (click)="adding.set(true)">Add address</button></div>
+        }
+        @if (checkout.selected() && !adding()) {
+          <div>
+            <button matButton="filled" [disabled]="checkout.busy()" (click)="checkout.review()">
+              Review delivery
+            </button>
+          </div>
+        }
+      }
+      @case (2) {
+        <h2 #stepHeading tabindex="-1">Delivery and totals</h2>
+        @if (checkout.quote(); as quote) {
+          @for (group of quote.stores; track group.store) {
+            <div class="stack">
+              <h3>{{ group.storeName }}</h3>
+              <dl>
+                <dt>Subtotal</dt>
+                <dd>{{ group.subtotal / 100 | currency: quote.currency }}</dd>
+                @if (group.discount) {
+                  <dt>Discount</dt>
+                  <dd>−{{ group.discount / 100 | currency: quote.currency }}</dd>
+                }
+                <dt>Tax</dt>
+                <dd>{{ group.tax / 100 | currency: quote.currency }}</dd>
+                <dt>Standard delivery</dt>
+                <dd>{{ group.shipping / 100 | currency: quote.currency }}</dd>
+              </dl>
+            </div>
+          }
+          <dl>
+            <dt class="total">Total</dt>
+            <dd class="total">{{ quote.total / 100 | currency: quote.currency }}</dd>
+          </dl>
+        }
+        <div class="actions">
+          <button matButton (click)="checkout.go(1)">Change address</button>
+          <button matButton="filled" (click)="checkout.go(3)">Continue to payment</button>
+        </div>
+      }
+      @case (3) {
+        <h2 #stepHeading tabindex="-1">Payment</h2>
+        @if (checkout.quote(); as quote) {
+          <p>Total {{ quote.total / 100 | currency: quote.currency }}</p>
+          @if (quote.providers.includes('local')) {
+            <p>
+              Local test payment. The order is reserved for 15 minutes while the payment simulator
+              confirms it.
+            </p>
+            <div class="actions">
+              <button matButton (click)="checkout.go(2)">Back</button
+              ><button matButton="filled" [disabled]="checkout.busy()" (click)="checkout.place()">
+                Place order
+              </button>
+            </div>
+          } @else {
+            <p role="alert">Payments are unavailable. Your items are saved in your bag.</p>
+            <a routerLink="/cart">Return to bag</a>
+          }
+        }
+      }
+    }
+  </section>
+} @else if (!checkout.busy()) {
+  <section class="panel stack">
+    <h2>
+      {{
+        checkout.error() || checkout.cart.message() ? 'Checkout unavailable' : 'Your bag is empty'
+      }}
+    </h2>
+    <div><a matButton="filled" routerLink="/cart">View shopping bag</a></div>
+  </section>
+}

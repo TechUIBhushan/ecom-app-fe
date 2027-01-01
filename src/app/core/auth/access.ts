@@ -4,11 +4,14 @@ import { Access, AuthStore } from './auth-store';
 import { SessionManager } from './session-manager';
 
 export function requireAccess(access: Access = {}): CanActivateFn {
-  return async () => {
+  return async (_, state) => {
     const store = inject(AuthStore);
     const router = inject(Router);
     await inject(SessionManager).restore();
-    if (!store.user()) return router.parseUrl('/login');
+    if (!store.user())
+      return router.createUrlTree(['/login'], {
+        queryParams: { next: state.url === '/account' ? null : state.url },
+      });
     return store.allows(access) || router.parseUrl('/forbidden');
   };
 }

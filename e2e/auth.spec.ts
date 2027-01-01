@@ -1,6 +1,7 @@
-import { test, expect, APIRequestContext } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
+import { mailCode } from './mail-code';
 
 test('sign-in validation, recovery navigation and keyboard access', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
@@ -37,26 +38,6 @@ test('second factor challenge uses the login challenge and a six digit code', as
   await page.locator('[type=submit]').click();
   await expect(page.getByRole('alert')).toContainText('Check the code');
 });
-
-async function mailCode(request: APIRequestContext, email: string, subject: string) {
-  const base = 'http://localhost:8025/api/v1';
-  let code = '';
-  await expect
-    .poll(
-      async () => {
-        const response = await request.get(base + '/search', { params: { query: 'to:' + email } });
-        const { messages } = await response.json();
-        const message = messages.find((item: { Subject: string }) => item.Subject === subject);
-        if (!message) return false;
-        const body = await (await request.get(base + '/message/' + message.ID)).json();
-        code = body.Text.match(/[a-f0-9]{64}/)?.[0] ?? '';
-        return !!code;
-      },
-      { timeout: 10000 },
-    )
-    .toBe(true);
-  return code;
-}
 
 test('live verification, reload, logout and password reset', async ({ page, request, context }) => {
   test.skip(!process.env['LIVE_API'], 'Requires local ecom-api, worker and Mailpit');

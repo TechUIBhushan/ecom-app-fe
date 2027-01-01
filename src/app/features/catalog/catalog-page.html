@@ -81,6 +81,30 @@
           <p>Currently unavailable</p>
         }
         <p>{{ product.description }}</p>
+        @if (selected(); as variant) {
+          @if (auth.user()) {
+            <button
+              matButton="filled"
+              [disabled]="!variant.inStock || cart.busy()"
+              (click)="add(variant.id, $event)"
+            >
+              Add to bag
+            </button>
+            @if (cart.feedback()) {
+              <p role="status">{{ cart.feedback() }} <a routerLink="/cart">View bag</a></p>
+            }
+            @if (cart.message()) {
+              <p role="alert">{{ cart.message() }}</p>
+            }
+          } @else if (variant.inStock) {
+            <a
+              matButton="filled"
+              routerLink="/login"
+              [queryParams]="{ next: '/products/' + product.id }"
+              >Sign in to add to bag</a
+            >
+          }
+        }
         @if (data.shop; as shop) {
           <p>
             Shipping from {{ shop.name }} ·
@@ -154,6 +178,12 @@
         <a routerLink="." [queryParams]="{}">Clear filters</a>
       </div>
     }
+    @if (cart.feedback()) {
+      <p role="status">{{ cart.feedback() }} <a routerLink="/cart">View bag</a></p>
+    }
+    @if (cart.message()) {
+      <p role="alert">{{ cart.message() }}</p>
+    }
     <div class="grid">
       @for (card of cards(); track card.product.id) {
         <article #item (animate.enter)="reveal(item, $index)">
@@ -179,6 +209,33 @@
           }
           @if (!card.available) {
             <p>Out of stock</p>
+          }
+          @if (card.available) {
+            @if (auth.user() && card.onlyVariant; as variant) {
+              <button
+                matButton
+                [attr.aria-label]="'Add ' + card.product.name + ' to bag'"
+                [disabled]="cart.busy()"
+                (click)="add(variant.id, $event)"
+              >
+                Add to bag
+              </button>
+            } @else if (card.product.variants.length > 1) {
+              <a
+                matButton
+                [routerLink]="['/products', card.product.id]"
+                [attr.aria-label]="'Choose options for ' + card.product.name"
+                >Choose options</a
+              >
+            } @else {
+              <a
+                matButton
+                routerLink="/login"
+                [queryParams]="{ next: '/products/' + card.product.id }"
+                [attr.aria-label]="'Sign in to add ' + card.product.name + ' to bag'"
+                >Sign in to add</a
+              >
+            }
           }
         </article>
       } @empty {

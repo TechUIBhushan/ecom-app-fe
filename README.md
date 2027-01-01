@@ -30,10 +30,10 @@ npm test
 npm run build
 npx playwright install chromium
 npm run e2e
-LIVE_API=1 npm run e2e
+LIVE_API=1 ECOM_API_DIR=/path/to/ecom-api npm run e2e
 ```
 
-Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker, Mailpit on port 8025 and an isolated database with the full storefront seed from ecom-api (SEED_CATALOG=true with OWNER_PASSWORD and CUSTOMER_PASSWORD). It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
+Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker, Mailpit on port 8025 and an isolated database with the full storefront seed from ecom-api (SEED_CATALOG=true with OWNER_PASSWORD and CUSTOMER_PASSWORD). It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. The checkout test uses the backend’s local payment simulator. Enable it for the local API and worker with the same `LOCAL_PROVIDER_KEY`, and point `ECOM_API_DIR` at the built backend checkout. Set `PAYMENT_SIMULATOR_PORT` if the backend port differs from 3000. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
 
 ### Manual accessibility checklist
 

@@ -1,0 +1,117 @@
+<h1>Shopping bag</h1>
+@if (store.busy()) {
+  <p role="status">Updating your bag…</p>
+}
+@if (store.feedback()) {
+  <p role="status">{{ store.feedback() }}</p>
+}
+@if (store.message()) {
+  <p class="alert" role="alert">{{ store.message() }}</p>
+}
+@if (store.bag(); as cart) {
+  @if (cart.items.length && totals(); as total) {
+    <div class="layout">
+      <div class="stack">
+        @for (group of cart.stores; track group.store) {
+          <section class="panel group">
+            <h2>{{ group.storeName }}</h2>
+            @for (line of group.lines; track line.itemId) {
+              <form
+                class="line"
+                (submit)="
+                  $event.preventDefault(); store.update(line.itemId, quantity.valueAsNumber)
+                "
+              >
+                @if (line.image) {
+                  <img [ngSrc]="line.image" alt="" width="64" height="64" />
+                }
+                <div class="identity">
+                  <h3>
+                    <a [routerLink]="['/products', line.product]">{{ line.name }}</a>
+                  </h3>
+                  <p class="muted">
+                    {{ line.label }} · {{ line.unitPrice / 100 | currency: cart.currency }} each
+                  </p>
+                </div>
+                <label
+                  >Quantity<input
+                    #quantity
+                    type="number"
+                    min="1"
+                    max="999"
+                    step="1"
+                    required
+                    [value]="line.quantity"
+                    [attr.aria-label]="'Quantity for ' + line.name + ' ' + line.label"
+                /></label>
+                <button matButton type="submit" [disabled]="store.busy()">Update</button>
+                <button
+                  matButton
+                  type="button"
+                  [attr.aria-label]="'Remove ' + line.name + ' ' + line.label"
+                  [disabled]="store.busy()"
+                  (click)="store.remove(line.itemId)"
+                >
+                  Remove
+                </button>
+              </form>
+            }
+            @if (group.couponCode) {
+              <div class="actions">
+                <p>{{ group.couponCode }} applied</p>
+                <button matButton [disabled]="store.busy()" (click)="store.removeCoupon()">
+                  Remove coupon
+                </button>
+              </div>
+            } @else {
+              <form
+                class="actions"
+                (submit)="$event.preventDefault(); store.apply(group.store, coupon.value.trim())"
+              >
+                <label
+                  >Coupon for {{ group.storeName
+                  }}<input #coupon required maxlength="40" autocomplete="off"
+                /></label>
+                <button matButton="outlined" [disabled]="store.busy()">Apply</button>
+              </form>
+            }
+          </section>
+        }
+      </div>
+      <aside class="panel stack" aria-label="Bag summary">
+        <h2>Order summary</h2>
+        <dl>
+          <dt>Subtotal</dt>
+          <dd>{{ total.subtotal / 100 | currency: cart.currency }}</dd>
+          @if (total.discount) {
+            <dt>Discount</dt>
+            <dd>−{{ total.discount / 100 | currency: cart.currency }}</dd>
+          }
+          <dt>Tax</dt>
+          <dd>{{ total.tax / 100 | currency: cart.currency }}</dd>
+          <dt>Shipping</dt>
+          <dd>{{ total.shipping / 100 | currency: cart.currency }}</dd>
+          <dt class="total">Total</dt>
+          <dd class="total">{{ cart.total / 100 | currency: cart.currency }}</dd>
+        </dl>
+        <a matButton="filled" routerLink="/checkout">Checkout</a>
+        <a matButton routerLink="/products">Continue shopping</a>
+      </aside>
+    </div>
+  } @else {
+    <section class="panel stack">
+      <h2>Your bag is empty</h2>
+      <div><a matButton="filled" routerLink="/products">Shop products</a></div>
+    </section>
+  }
+} @else if (!store.busy()) {
+  <div class="actions">
+    <button matButton="outlined" (click)="store.read()">Try again</button>
+    @for (id of store.missing(); track id) {
+      <button matButton (click)="store.remove(id)">Remove unavailable item {{ $index + 1 }}</button>
+    }
+    @if (store.expiredCoupon()) {
+      <button matButton (click)="store.removeCoupon()">Remove coupon</button>
+    }
+  </div>
+}
