@@ -13,15 +13,23 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 app.disable('x-powered-by');
-app.use('/account', (_req, res, next) => {
+app.use(['/account', '/cart', '/checkout', '/payment'], (_req, res, next) => {
   res.set(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+  );
+  next();
+});
+app.use('/animation/dotlottie.worker.js', (_req, res, next) => {
+  res.set(
+    'Content-Security-Policy',
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'",
   );
   next();
 });
 app.use(
   '/api/v1',
+
   createProxyMiddleware({
     target: process.env['API_URL'] ?? 'http://localhost:3000/api/v1',
     changeOrigin: true,

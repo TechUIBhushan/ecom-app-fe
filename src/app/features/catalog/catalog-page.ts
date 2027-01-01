@@ -1,3 +1,5 @@
+import { CartStore } from '../cart/cart-store';
+import { AuthStore } from '../../core/auth/auth-store';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -69,6 +71,8 @@ export class ProductImage {
   styleUrl: './catalog-page.scss',
 })
 export class CatalogPage {
+  protected readonly cart = inject(CartStore);
+  protected readonly auth = inject(AuthStore);
   protected readonly catalog = inject(CatalogStore);
   private readonly router = inject(Router);
   protected readonly selected = linkedSignal(() => this.catalog.data()?.product?.variants[0]);
@@ -83,6 +87,7 @@ export class CatalogPage {
       shop: data.shop ?? data.stores.find((shop) => shop.id === product.store),
       price: product.variants.length ? Math.min(...product.variants.map((row) => row.price)) : null,
       available: product.variants.some((row) => row.inStock),
+      onlyVariant: product.variants.length === 1 ? product.variants[0] : undefined,
     }));
   });
   constructor() {
@@ -102,6 +107,15 @@ export class CatalogPage {
       { opacity: [0, 1], transform: ['translateY(5px)', 'translateY(0)'] },
       { duration: 0.18, delay: Math.min(index, 6) * 0.02 },
     );
+  }
+  protected async add(variantId: string, event: Event) {
+    const button = event.currentTarget as HTMLElement;
+    if (
+      (await this.cart.add(variantId)) &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      animate(button, { scale: [1, 1.04, 1] }, { duration: 0.22 });
+    }
   }
   protected filter(key: string, value: string) {
     void this.router.navigate([], {

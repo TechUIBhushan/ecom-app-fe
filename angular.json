@@ -27,6 +27,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{dotlottie.worker.js,dotlottie-player.wasm}",
+                "input": "node_modules/@lottiefiles/dotlottie-web/dist",
+                "output": "animation"
               }
             ],
             "styles": ["src/styles.scss"],

@@ -147,3 +147,19 @@ form button {
     height: 1.8rem;
   }
 }
+.bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.bag sup {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  background: var(--tint);
+  border-radius: 1rem;
+  min-width: 1.15rem;
+  padding-inline: 0.2rem;
+  font-size: 0.68rem;
+}

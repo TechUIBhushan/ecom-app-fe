@@ -21,6 +21,23 @@ export const routes: Routes = [
     title: 'System status · Ecom',
     loadComponent: () => import('./features/status/status-page').then((m) => m.StatusPage),
   },
+  ...[
+    {
+      path: 'cart',
+      title: 'Shopping bag',
+      loadComponent: () => import('./features/cart/cart-page').then((m) => m.CartPage),
+    },
+    {
+      path: 'checkout',
+      title: 'Checkout',
+      loadComponent: () => import('./features/checkout/checkout-page').then((m) => m.CheckoutPage),
+    },
+    {
+      path: 'payment/:id',
+      title: 'Payment status',
+      loadComponent: () => import('./features/checkout/payment-page').then((m) => m.PaymentPage),
+    },
+  ].map((route) => ({ ...route, title: route.title + ' · Ecom', canActivate: [requireAccess()] })),
   authPage('login', 'Sign in'),
   authPage('register', 'Create account'),
   authPage('forgot-password', 'Forgot password'),

@@ -1,3 +1,4 @@
+import { CartStore } from '../features/cart/cart-store';
 import { AuthStore } from '../core/auth/auth-store';
 import { SessionManager } from '../core/auth/session-manager';
 import {
@@ -7,6 +8,8 @@ import {
   inject,
   viewChild,
   computed,
+  effect,
+  untracked,
   ElementRef,
 } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -49,6 +52,17 @@ import { Theme } from '../core/theme';
             <a routerLink="/login">Sign in</a>
           }
         </nav>
+        <a
+          matIconButton
+          class="bag"
+          [attr.aria-label]="'Shopping bag, ' + cart.count() + ' items'"
+          routerLink="/cart"
+        >
+          <i class="icon shopping-bag" aria-hidden="true"></i>
+          @if (cart.count()) {
+            <sup aria-hidden="true">{{ cart.count() }}</sup>
+          }
+        </a>
         <button
           matIconButton
           aria-label="Dark theme"
@@ -69,10 +83,17 @@ import { Theme } from '../core/theme';
   styleUrl: './shell.scss',
 })
 export class Shell {
+  protected readonly cart = inject(CartStore);
   protected readonly auth = inject(AuthStore);
   constructor() {
     const sessions = inject(SessionManager);
     afterNextRender(() => void sessions.restore());
+    effect(() => {
+      if (!this.auth.user()) return;
+      untracked(() => {
+        if (!this.cart.bag()) void this.cart.read();
+      });
+    });
   }
   protected readonly theme = inject(Theme);
   private readonly router = inject(Router);
