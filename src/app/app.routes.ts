@@ -1,10 +1,38 @@
-import { Routes } from '@angular/router';
+import { requireAccess } from './core/auth/access';
+import type { Mode } from './features/auth/auth-facade';
+import type { Route, Routes } from '@angular/router';
+
+function authPage(mode: Exclude<Mode, 'challenge'>, title: string): Route {
+  return {
+    path: mode,
+    title: title + ' · Ecom',
+    data: { mode },
+    loadComponent: () => import('./features/auth/auth-page').then((m) => m.AuthPage),
+  };
+}
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'status' },
   {
     path: 'status',
     title: 'System status · Ecom',
     loadComponent: () => import('./features/status/status-page').then((m) => m.StatusPage),
+  },
+  authPage('login', 'Sign in'),
+  authPage('register', 'Create account'),
+  authPage('forgot-password', 'Forgot password'),
+  authPage('reset-password', 'Reset password'),
+  authPage('verify-email', 'Verify email'),
+  authPage('resend-verification', 'Resend verification'),
+  {
+    path: 'account',
+    title: 'My account · Ecom',
+    canActivate: [requireAccess()],
+    loadComponent: () => import('./features/auth/account').then((m) => m.Account),
+  },
+  {
+    path: 'forbidden',
+    title: 'Access denied · Ecom',
+    loadComponent: () => import('./features/forbidden').then((m) => m.Forbidden),
   },
   {
     path: '**',

@@ -8,17 +8,29 @@ const spec = await response.json();
 // Publish only operations with documented result types used in this phase.
 const schemas = {};
 const paths = {};
-for (const path of ['/health', '/ready']) {
-  const operation = spec.paths[path].get;
-  const content = operation.responses[200]?.content?.['application/json'];
-  if (!content?.schema) throw new Error('Missing response contract for ' + path);
-  const name = path[1].toUpperCase() + path.slice(2);
+for (const [path, methods] of Object.entries(spec.paths)) {
+  const system = path === '/health' || path === '/ready';
+  const auth =
+    path.startsWith('/auth/') && methods.post?.responses['2XX'] === undefined && methods.post;
+  if (!system && !auth) continue;
+  const method = system ? 'get' : 'post';
+  const operation = methods[method];
+  const name = path
+    .replace(/^\/auth/, '')
+    .replace('2fa', 'two-factor')
+    .replace(/[-/](.)/g, (_, initial) => initial.toUpperCase());
   const model = name + 'Response';
-  schemas[model] = content.schema;
-  content.schema = { $ref: '#/components/schemas/' + model };
-  operation.operationId = 'get' + name;
-  operation.tags = ['system'];
-  paths[path] = { get: operation };
+  const results = Object.entries(operation.responses).filter(([status]) => /^2\d\d$/.test(status));
+  if (!results.length) throw new Error('Missing response contract for ' + path);
+  if (!operation.responses[204]) {
+    // The Angular generator only uses the first success response. Preserve login's 202 challenge.
+    const variants = results.map(([, value]) => value.content['application/json'].schema);
+    schemas[model] = variants.length === 1 ? variants[0] : { oneOf: variants };
+    results[0][1].content['application/json'].schema = { $ref: '#/components/schemas/' + model };
+  }
+  operation.operationId = method + name;
+  operation.tags = [system ? 'system' : 'auth'];
+  paths[path] = { [method]: operation };
 }
 spec.paths = paths;
 spec.components.schemas = schemas;

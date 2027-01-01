@@ -49,3 +49,17 @@ button {
 main {
   padding-block: clamp(1.75rem, 5vw, 4rem);
 }
+nav {
+  margin-left: auto;
+  margin-right: clamp(0.5rem, 2vw, 1.5rem);
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+nav a:hover {
+  text-decoration: underline;
+}

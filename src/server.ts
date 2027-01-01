@@ -13,6 +13,13 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 app.disable('x-powered-by');
+app.use('/account', (_req, res, next) => {
+  res.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+  );
+  next();
+});
 app.use(
   '/api/v1',
   createProxyMiddleware({
