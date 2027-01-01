@@ -73,6 +73,8 @@ test('live verification, reload, logout and password reset', async ({ page, requ
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
+    if (msg.location().url.endsWith('/auth/reset-password') && msg.text().includes('status of 422'))
+      return;
     if (msg.type() === 'error') errors.push(msg.text());
   });
   await page.goto('/register');
@@ -101,9 +103,13 @@ test('live verification, reload, logout and password reset', async ({ page, requ
   await submit();
   await expect(page.getByRole('status')).toContainText('reset code');
   await page.getByText('Enter reset code').click();
-  await page.locator('#token').fill(await mailCode(request, email, 'Reset your password'));
+  const code = await mailCode(request, email, 'Reset your password');
+  await page.locator('#token').fill('0'.repeat(code.length));
   const next = randomUUID();
   await page.locator('#password').fill(next);
+  await submit();
+  await expect(page.getByText('This code is invalid or expired. Request a new one.')).toBeVisible();
+  await page.locator('#token').fill(code);
   await submit();
   await expect(page.getByRole('status')).toContainText('Password reset');
   await signIn(next);

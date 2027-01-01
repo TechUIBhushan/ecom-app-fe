@@ -24,7 +24,16 @@ export interface Fields {
 
 function errorMessage(error: unknown) {
   if (error instanceof HttpErrorResponse) {
-    switch (error.error?.error?.code) {
+    // Generated operations with a 204 response receive error bodies as text.
+    let body = error.error;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = null;
+      }
+    }
+    switch (body?.error?.code) {
       case 'INVALID_CREDENTIALS':
         return 'Check your email and password and try again.';
       case 'VERIFY_EMAIL_FIRST':
