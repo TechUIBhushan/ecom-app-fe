@@ -12,11 +12,20 @@ for (const [path, methods] of Object.entries(spec.paths)) {
   const system = path === '/health' || path === '/ready';
   const auth =
     path.startsWith('/auth/') && methods.post?.responses['2XX'] === undefined && methods.post;
-  if (!system && !auth) continue;
-  const method = system ? 'get' : 'post';
+  const catalog = [
+    '/products',
+    '/products/{id}',
+    '/stores',
+    '/stores/{storeId}',
+    '/categories',
+    '/brands',
+  ].includes(path);
+  if (!system && !auth && !catalog) continue;
+  const method = system || catalog ? 'get' : 'post';
   const operation = methods[method];
   const name = path
     .replace(/^\/auth/, '')
+    .replace(/\/{\w+}/, '/by-id')
     .replace('2fa', 'two-factor')
     .replace(/[-/](.)/g, (_, initial) => initial.toUpperCase());
   const model = name + 'Response';
@@ -29,9 +38,11 @@ for (const [path, methods] of Object.entries(spec.paths)) {
     results[0][1].content['application/json'].schema = { $ref: '#/components/schemas/' + model };
   }
   operation.operationId = method + name;
-  operation.tags = [system ? 'system' : 'auth'];
+  operation.tags = [catalog ? 'catalog' : system ? 'system' : 'auth'];
   paths[path] = { [method]: operation };
 }
+if (!paths['/auth/login'] || !paths['/products'])
+  throw new Error('The API must expose both authentication and catalog schemas');
 spec.paths = paths;
 spec.components.schemas = schemas;
 new NgOpenApiGen(spec, {

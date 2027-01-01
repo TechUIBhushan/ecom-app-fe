@@ -7,5 +7,6 @@ export interface ReadyResponse {
   };
   meta: {
     requestId: string;
+    nextCursor?: string | null;
   };
 }

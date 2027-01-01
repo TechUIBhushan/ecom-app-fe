@@ -94,7 +94,8 @@ h2 {
   height: 1.3rem;
   mask: center/contain no-repeat;
   flex: none;
-  @each $name in shopping-bag, sun, moon, refresh-cw, server, layers, check, triangle-alert, clock-3
+  @each $name in shopping-bag, search, arrow-right, image, sun, moon, refresh-cw, server, layers,
+    check, triangle-alert, clock-3
   {
     &.#{$name} {
       mask-image: url('lucide-static/icons/#{$name}.svg');

@@ -1,0 +1,210 @@
+@if (catalog.home()) {
+  <section class="hero">
+    <div>
+      <h1>Everyday finds<br />for a life well lived.</h1>
+      <a matButton="filled" routerLink="/products"
+        >Shop all products <i class="icon arrow-right" aria-hidden="true"></i
+      ></a>
+    </div>
+    <img
+      ngSrc="/home.webp"
+      alt="A blue canvas tote, yellow dome lamp and ceramic mug"
+      width="1200"
+      height="800"
+      priority
+    />
+  </section>
+}
+@if (catalog.loading()) {
+  <p role="status">Loading products…</p>
+  <div class="grid" aria-hidden="true">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="skeleton"></div>
+    }
+  </div>
+} @else if (catalog.error()) {
+  <section class="panel">
+    @if (!catalog.home()) {
+      <h1>Catalog</h1>
+    }
+    <p role="alert">{{ catalog.error() }}</p>
+    <button matButton="filled" (click)="catalog.load()">Try again</button>
+    <a matButton routerLink="/products">View all products</a>
+  </section>
+} @else if (catalog.data(); as data) {
+  @if (data.product; as product) {
+    <a routerLink="/products">All products</a>
+    <section class="detail" animate.enter="enter">
+      <div>
+        <app-product-image
+          [product]="product"
+          [index]="imageIndex()"
+          sizes="(min-width: 736px) 50vw, 100vw"
+          [priority]="true"
+        />
+        @if (product.images.length > 1) {
+          <div class="choices">
+            @for (photo of product.images; track photo.id) {
+              <button
+                matButton="outlined"
+                [attr.aria-pressed]="imageIndex() === $index"
+                (click)="imageIndex.set($index)"
+              >
+                Image {{ $index + 1 }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div class="info">
+        @if (data.shop; as shop) {
+          <a [routerLink]="['/stores', shop.id]">{{ shop.name }}</a>
+        }
+        <h1>{{ product.name }}</h1>
+        @if (selected(); as variant) {
+          <div aria-live="polite">
+            <strong>{{ variant.price / 100 | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+            <p>{{ variant.inStock ? 'In stock' : 'Out of stock' }}</p>
+          </div>
+          <div class="choices" role="group" aria-label="Choose a variant">
+            @for (option of product.variants; track option.id) {
+              <button
+                matButton="outlined"
+                [attr.aria-pressed]="option.id === variant.id"
+                (click)="selected.set(option)"
+              >
+                {{ option.label }}
+              </button>
+            }
+          </div>
+        } @else {
+          <p>Currently unavailable</p>
+        }
+        <p>{{ product.description }}</p>
+        @if (data.shop; as shop) {
+          <p>
+            Shipping from {{ shop.name }} ·
+            {{ shop.shippingFee / 100 | currency: 'INR' : 'symbol' : '1.0-2' }}
+          </p>
+          <a matButton="filled" [routerLink]="['/stores', shop.id]">Visit store</a>
+        }
+      </div>
+    </section>
+  } @else {
+    @if (catalog.home()) {
+      <div class="heading">
+        <h2>New arrivals</h2>
+        <a routerLink="/products">View all <i class="icon arrow-right" aria-hidden="true"></i></a>
+      </div>
+    } @else {
+      @if (data.shop; as shop) {
+        <a routerLink="/products">All products</a>
+        <h1>{{ shop.name }}</h1>
+        <p>Shipping · {{ shop.shippingFee / 100 | currency: 'INR' : 'symbol' : '1.0-2' }}</p>
+      } @else {
+        <h1>
+          {{ catalog.filters().q ? 'Results for “' + catalog.filters().q + '”' : 'All products' }}
+        </h1>
+      }
+      <div class="filters">
+        <label
+          >Category<select #category (change)="filter('categoryId', category.value)">
+            <option value="">All categories</option>
+            @for (item of data.categories; track item.id) {
+              <option [value]="item.id" [selected]="catalog.filters().categoryId === item.id">
+                {{ item.name }}
+              </option>
+            }
+          </select></label
+        >
+        <label
+          >Brand<select #brand (change)="filter('brandId', brand.value)">
+            <option value="">All brands</option>
+            @for (item of data.brands; track item.id) {
+              <option [value]="item.id" [selected]="catalog.filters().brandId === item.id">
+                {{ item.name }}
+              </option>
+            }
+          </select></label
+        >
+        @if (!data.shop) {
+          <label
+            >Store<select #store (change)="filter('storeId', store.value)">
+              <option value="">All stores</option>
+              @for (item of data.stores; track item.id) {
+                <option [value]="item.id" [selected]="catalog.filters().storeId === item.id">
+                  {{ item.name }}
+                </option>
+              }
+            </select></label
+          >
+        }
+        <label
+          >Sort by<select
+            #sort
+            (change)="filter('sort', sort.value)"
+            [value]="catalog.filters().sort"
+          >
+            <option value="-createdAt">Newest first</option>
+            <option value="createdAt">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="-name">Name Z–A</option>
+          </select></label
+        >
+        <a routerLink="." [queryParams]="{}">Clear filters</a>
+      </div>
+    }
+    <div class="grid">
+      @for (card of cards(); track card.product.id) {
+        <article #item (animate.enter)="reveal(item, $index)">
+          <a class="item" [routerLink]="['/products', card.product.id]">
+            <app-product-image
+              [product]="card.product"
+              [priority]="!catalog.home() && $index < 2"
+              sizes="(min-width: 960px) 25vw, 50vw"
+            />
+            <div>
+              @if (catalog.home()) {
+                <h3>{{ card.product.name }}</h3>
+              } @else {
+                <h2>{{ card.product.name }}</h2>
+              }
+              @if (card.price !== null) {
+                <strong>{{ card.price / 100 | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+              }
+            </div>
+          </a>
+          @if (card.shop; as shop) {
+            <a class="store" [routerLink]="['/stores', shop.id]">{{ shop.name }}</a>
+          }
+          @if (!card.available) {
+            <p>Out of stock</p>
+          }
+        </article>
+      } @empty {
+        <section class="panel">
+          <h2>No products found</h2>
+          <a routerLink="/products">Browse all products</a>
+        </section>
+      }
+    </div>
+    @if (!catalog.home()) {
+      <nav aria-label="Product pages">
+        @if (catalog.filters().cursor) {
+          <a matButton routerLink="." queryParamsHandling="merge" [queryParams]="{ cursor: null }"
+            >First page</a
+          >
+        }
+        @if (data.next) {
+          <a
+            matButton="outlined"
+            routerLink="."
+            queryParamsHandling="merge"
+            [queryParams]="{ cursor: data.next }"
+            >Next page</a
+          >
+        }
+      </nav>
+    }
+  }
+}
