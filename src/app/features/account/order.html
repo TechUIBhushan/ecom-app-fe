@@ -1,0 +1,94 @@
+<a routerLink="/account/orders">All orders</a>
+<div class="row between">
+  <h1>Order details</h1>
+  <button
+    matButton="outlined"
+    [disabled]="order.isLoading() || actions.busy()"
+    (click)="order.reload()"
+  >
+    Refresh status
+  </button>
+</div>
+<app-action-status />
+<app-load-state [source]="order" />
+@if (order.hasValue()) {
+  @let item = order.value().data;
+  <div class="row">
+    @if (item.invoiceAvailable) {
+      <a matButton="outlined" routerLink="invoice">View invoice</a>
+    }
+    <button
+      matButton="filled"
+      [disabled]="cart.busy() || actions.busy()"
+      (click)="reorder(item.id)"
+    >
+      Reorder into bag
+    </button>
+    @if (item.returnId) {
+      <a routerLink="/account/returns">View returns</a>
+    }
+  </div>
+  @if (reorderFailed()) {
+    <p role="alert">{{ cart.message() || 'Could not reorder. Check your bag and try again.' }}</p>
+  }
+  @if (item.status !== 'CANCELLED') {
+    <section class="panel">
+      <h2>Tracking</h2>
+      <app-load-state [source]="tracking" />
+      @if (tracking.hasValue()) {
+        @let shipment = tracking.value().data;
+        <p>{{ shipment.provider }} · {{ shipment.tracking }}</p>
+        <p>
+          {{ shipment.status.replace('_', ' ') | titlecase }} ·
+          {{ shipment.updatedAt | date: 'medium' }}
+        </p>
+      } @else if (!tracking.isLoading() && !tracking.error()) {
+        <p>Tracking will appear when the store ships your order.</p>
+      }
+    </section>
+  }
+  <app-order-summary [order]="item" />
+  @if (item.status === 'PENDING' || item.status === 'CONFIRMED' || item.canReturn) {
+    <details class="panel">
+      <summary>{{ item.canReturn ? 'Request a return' : 'Cancel order' }}</summary>
+      <form novalidate (submit)="$event.preventDefault(); submit(item)">
+        @if (item.status === 'PENDING') {
+          <p>
+            This cancels every order in this unpaid checkout, including orders from other stores.
+          </p>
+        } @else if (item.canReturn) {
+          <p>Request a return for all items in this order within seven days of delivery.</p>
+        } @else {
+          <p>This cancels all items in this order and requests a refund.</p>
+        }
+        <label
+          >Reason<textarea
+            [formField]="editor.reason"
+            aria-describedby="reason-help"
+            [attr.aria-invalid]="editor.reason().touched() && editor.reason().invalid()"
+          ></textarea>
+          <small id="reason-help">
+            @if (editor.reason().touched() && editor.reason().invalid()) {
+              Enter a reason of up to {{ item.canReturn ? 500 : 200 }} characters.
+            }
+          </small></label
+        >
+        <div>
+          <button
+            matButton="outlined"
+            [disabled]="actions.busy() || order.isLoading()"
+            type="submit"
+          >
+            {{
+              item.canReturn
+                ? 'Submit return'
+                : item.status === 'PENDING'
+                  ? 'Cancel entire checkout'
+                  : 'Confirm cancellation'
+            }}
+          </button>
+        </div>
+      </form>
+    </details>
+  }
+}

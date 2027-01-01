@@ -1,3 +1,4 @@
+import { verifyCustomerOrders } from './customer-orders';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
@@ -16,7 +17,7 @@ test('persistent multi-store bag, address, order reservation and payment outcome
     !process.env['LIVE_API'] || !apiDir,
     'Requires the local API checkout and payment simulator',
   );
-  test.setTimeout(100000);
+  test.setTimeout(150000);
   await page.setViewportSize({ width: 320, height: 920 });
   const email = randomUUID() + '@example.test',
     password = randomUUID();
@@ -192,4 +193,6 @@ test('persistent multi-store bag, address, order reservation and payment outcome
   await page.goto('/checkout');
   const failed = await place('FAILED');
   expect(failed.orderIds).toHaveLength(1);
+  if (process.env['OWNER_PASSWORD'])
+    await verifyCustomerOrders(page, request, process.env['OWNER_PASSWORD']);
 });

@@ -21,19 +21,16 @@ for (const [path, methods] of Object.entries(spec.paths)) {
     '/brands',
   ].includes(path);
   for (const [method, operation] of Object.entries(methods)) {
-    const checkout =
-      !!operation.operationId &&
-      /^(\/cart|\/checkout|\/orders$|\/payments|\/users\/me\/addresses$)/.test(path);
-    if (!checkout && !((system || catalog) && method === 'get') && !(auth && method === 'post'))
+    const typed = operation.operationId && ['checkout', 'customer'].includes(operation.tags?.[0]);
+    if (!typed && !((system || catalog) && method === 'get') && !(auth && method === 'post'))
       continue;
     const name = path
       .replace(/^\/auth/, '')
       .replace(/\/{\w+}/, '/by-id')
       .replace('2fa', 'two-factor')
       .replace(/[-/](.)/g, (_, initial) => initial.toUpperCase());
-    const operationId = checkout ? operation.operationId : method + name;
-    const model =
-      (checkout ? operationId[0].toUpperCase() + operationId.slice(1) : name) + 'Response';
+    const operationId = typed ? operation.operationId : method + name;
+    const model = (typed ? operationId[0].toUpperCase() + operationId.slice(1) : name) + 'Response';
     const results = Object.entries(operation.responses).filter(([status]) =>
       /^2\d\d$/.test(status),
     );
@@ -45,12 +42,12 @@ for (const [path, methods] of Object.entries(spec.paths)) {
       results[0][1].content['application/json'].schema = { $ref: '#/components/schemas/' + model };
     }
     operation.operationId = operationId;
-    operation.tags = [checkout ? 'checkout' : catalog ? 'catalog' : system ? 'system' : 'auth'];
+    if (!typed) operation.tags = [catalog ? 'catalog' : system ? 'system' : 'auth'];
     (paths[path] ??= {})[method] = operation;
   }
 }
-if (!paths['/auth/login'] || !paths['/products'] || !paths['/cart'])
-  throw new Error('The API must expose authentication, catalog and checkout schemas');
+if (!paths['/auth/login'] || !paths['/products'] || !paths['/cart'] || !paths['/users/me/reviews'])
+  throw new Error('The API must expose authentication, catalog, checkout and customer schemas');
 spec.paths = paths;
 spec.components.schemas = schemas;
 new NgOpenApiGen(spec, {

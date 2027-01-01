@@ -75,6 +75,7 @@ type Payment = ReadPaymentResponse['data'];
         @if (failed() || waiting()) {
           <button matButton="outlined" (click)="refresh.next()">Refresh status</button>
         }
+        <a matButton="outlined" routerLink="/account/orders">View orders</a>
         <a matButton="filled" routerLink="/products">Continue shopping</a>
       </div>
     </section>

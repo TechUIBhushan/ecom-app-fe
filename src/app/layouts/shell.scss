@@ -171,3 +171,13 @@ form button {
     gap: 0.25rem;
   }
 }
+@media print {
+  header,
+  footer,
+  .skip {
+    display: none;
+  }
+  main {
+    padding: 0;
+  }
+}

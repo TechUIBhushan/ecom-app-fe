@@ -81,6 +81,9 @@
           <p>Currently unavailable</p>
         }
         <p>{{ product.description }}</p>
+        @if (auth.user()) {
+          <app-wish-button [productId]="product.id" />
+        }
         @if (selected(); as variant) {
           @if (auth.user()) {
             <button
@@ -114,6 +117,9 @@
         }
       </div>
     </section>
+    @defer (on idle) {
+      <app-product-reviews [productId]="product.id" />
+    }
   } @else {
     @if (catalog.home()) {
       <div class="heading">
