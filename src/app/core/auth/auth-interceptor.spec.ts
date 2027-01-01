@@ -45,6 +45,13 @@ describe('Authenticated requests', () => {
       req.flush({});
     }
     await results;
+    const logout = firstValueFrom(http.post('/api/v1/auth/logout', {}));
+    controller.expectOne('/api/v1/auth/logout').flush(null, fail);
+    controller
+      .expectOne('/api/v1/auth/refresh-token')
+      .flush({ data: { ...session, sessionId: 'another-tab' } });
+    await expect(logout).rejects.toThrow('Session changed');
+    expect(store.session()).toBeNull();
     controller.verify();
   });
 });

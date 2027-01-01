@@ -28,15 +28,22 @@ export class SessionManager {
   refresh() {
     // Single-use refresh cookies must also be serialized between tabs.
     if (!this.pending) {
+      const original = this.store.session();
       const rotate = async () => {
         const response = await firstValueFrom(this.api.postRefreshToken().pipe(timeout(10000)));
+        if (
+          this.store.session() !== original ||
+          (original && response.data.sessionId !== original.sessionId)
+        ) {
+          throw new Error('Session changed during refresh');
+        }
         this.store.setSession(response.data);
         return response.data;
       };
       const locks = this.document.defaultView?.navigator.locks;
       this.pending = (locks ? locks.request('ecom-session', rotate) : rotate())
         .catch((error) => {
-          this.store.setSession(null);
+          if (this.store.session() === original) this.store.setSession(null);
           throw error;
         })
         .finally(() => {
