@@ -163,3 +163,11 @@ form button {
   padding-inline: 0.2rem;
   font-size: 0.68rem;
 }
+@media (max-width: 24rem) {
+  .shop {
+    display: none;
+  }
+  header div {
+    gap: 0.25rem;
+  }
+}

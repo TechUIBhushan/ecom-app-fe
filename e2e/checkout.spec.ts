@@ -163,6 +163,16 @@ test('persistent multi-store bag, address, order reservation and payment outcome
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     if (outcome === 'CAPTURED') {
       await expect(page.locator('app-payment-success-animation canvas')).toBeVisible();
+      await expect(page.getByText('Payment reference', { exact: true })).toHaveCSS(
+        'writing-mode',
+        'horizontal-tb',
+      );
+      expect(
+        await page
+          .locator('dt')
+          .first()
+          .evaluate((label) => label.clientHeight),
+      ).toBeLessThan(40);
       await page.screenshot({
         path: test.info().outputPath('payment-confirmed.png'),
         fullPage: true,
