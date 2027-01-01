@@ -1,3 +1,5 @@
+import { ProductReviews } from '../account/product-reviews';
+import { WishButton } from '../account/wish-button';
 import { CartStore } from '../cart/cart-store';
 import { AuthStore } from '../../core/auth/auth-store';
 import {
@@ -64,7 +66,15 @@ export class ProductImage {
 }
 @Component({
   selector: 'app-catalog-page',
-  imports: [ProductImage, RouterLink, MatButtonModule, NgOptimizedImage, CurrencyPipe],
+  imports: [
+    ProductReviews,
+    WishButton,
+    ProductImage,
+    RouterLink,
+    MatButtonModule,
+    NgOptimizedImage,
+    CurrencyPipe,
+  ],
   providers: [CatalogStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalog-page.html',

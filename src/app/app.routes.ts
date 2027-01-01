@@ -48,7 +48,7 @@ export const routes: Routes = [
     path: 'account',
     title: 'My account · Ecom',
     canActivate: [requireAccess()],
-    loadComponent: () => import('./features/auth/account').then((m) => m.Account),
+    loadChildren: () => import('./features/account/account.routes').then((m) => m.accountRoutes),
   },
   {
     path: 'forbidden',

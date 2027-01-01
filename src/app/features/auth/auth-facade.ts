@@ -84,7 +84,10 @@ export class AuthFacade {
 
   private destination() {
     const next = this.route.snapshot.queryParamMap.get('next');
-    return next && /^\/(cart|checkout|products\/[a-f0-9]{24}|payment\/[a-f0-9]{24})$/.test(next)
+    return next &&
+      /^\/(cart|checkout|account(?:\/(?:addresses|notifications|sessions|wishlist|reviews|returns|orders(?:\/[a-f0-9]{24}(?:\/invoice)?)?))?|products\/[a-f0-9]{24}|payment\/[a-f0-9]{24})$/.test(
+        next,
+      )
       ? next
       : '/account';
   }

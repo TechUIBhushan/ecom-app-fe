@@ -1,7 +1,8 @@
+import { CustomerService } from '../../core/generated/services/customer.service';
 import { computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
-import { firstValueFrom, Observable, timeout } from 'rxjs';
+import { firstValueFrom, Observable, timeout, switchMap, EMPTY } from 'rxjs';
 import { CheckoutService } from '../../core/generated/services/checkout.service';
 import type { ReadCartResponse } from '../../core/generated/models';
 import { AuthStore } from '../../core/auth/auth-store';
@@ -70,6 +71,7 @@ export const CartStore = signalStore(
     };
   }),
   withMethods((state, api = inject(CheckoutService), auth = inject(AuthStore)) => {
+    const customer = inject(CustomerService);
     async function run(action: () => Observable<ReadCartResponse | void>, notice = '') {
       const owner = auth.user()?.id;
       const sessionId = auth.session()?.sessionId;
@@ -108,6 +110,22 @@ export const CartStore = signalStore(
       }
     }
     return {
+      reorder: (id: string) => {
+        const sessionId = auth.session()?.sessionId;
+        return run(
+          () =>
+            api
+              .readCart()
+              .pipe(
+                switchMap(({ data }) =>
+                  auth.session()?.sessionId === sessionId
+                    ? customer.reorder({ id, body: { version: data.version } })
+                    : EMPTY,
+                ),
+              ),
+          'Order added to your bag.',
+        );
+      },
       read: () => run(() => api.readCart()),
       add: (variantId: string) =>
         run(() => api.addItem({ body: { variantId, quantity: 1 } }), 'Added to your bag.'),

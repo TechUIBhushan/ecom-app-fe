@@ -52,34 +52,7 @@
           }
         }
         @if (adding() || !checkout.addresses().length) {
-          <form class="stack" novalidate (submit)="$event.preventDefault(); save()">
-            <div class="form-grid">
-              @for (field of fields; track field.key) {
-                <label [for]="field.key"
-                  >{{ field.label }}
-                  <input
-                    [id]="field.key"
-                    [autocomplete]="field.autocomplete"
-                    [formField]="addressForm[field.key]"
-                    [attr.aria-invalid]="
-                      addressForm[field.key]().touched() && addressForm[field.key]().invalid()
-                    "
-                    [attr.aria-describedby]="field.key + '-error'"
-                  />
-                  <small data-field-error [id]="field.key + '-error'">
-                    @if (addressForm[field.key]().touched()) {
-                      {{ addressForm[field.key]().errors()[0]?.message }}
-                    }
-                  </small>
-                </label>
-              }
-            </div>
-            <div>
-              <button matButton="outlined" [disabled]="checkout.busy()" type="submit">
-                Save address
-              </button>
-            </div>
-          </form>
+          <app-address-form [busy]="checkout.busy()" (saved)="save($event)" />
         } @else {
           <div><button matButton (click)="adding.set(true)">Add address</button></div>
         }

@@ -124,10 +124,6 @@ legend {
   font-size: 1.25rem;
   font-weight: 700;
 }
-.form-grid {
-  display: grid;
-  gap: 0.75rem;
-}
 .steps {
   padding: 0 0 0 1.3rem;
   display: flex;
@@ -140,15 +136,9 @@ legend {
   color: var(--accent);
   font-weight: 750;
 }
-[data-field-error] {
-  color: var(--danger);
-}
 @include tokens.desktop {
   .layout {
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-  }
-  .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
