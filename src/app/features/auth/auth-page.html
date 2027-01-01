@@ -1,0 +1,97 @@
+<section class="panel" aria-labelledby="title">
+  <div class="art"><img ngSrc="store.webp" width="390" height="260" alt="" priority /></div>
+  <div class="body">
+    <h1 id="title">{{ layout().heading }}</h1>
+    <div role="status">
+      @if (auth.success()) {
+        <p class="success" animate.enter="enter">{{ auth.success() }}</p>
+      }
+    </div>
+    @if (!auth.success()) {
+      <p>{{ layout().description }}</p>
+      <form method="post" novalidate (submit)="send($event)">
+        @for (key of layout().fields; track key) {
+          @let field = fields[key]();
+          @let invalid = field.invalid() && field.touched();
+          <label [for]="key">{{
+            key === 'password' && mode() === 'reset-password' ? 'New password' : labels[key]
+          }}</label>
+          <div class="control">
+            <input
+              [id]="key"
+              [formField]="fields[key]"
+              [type]="
+                key === 'password' && !reveal() ? 'password' : key === 'email' ? 'email' : 'text'
+              "
+              [attr.inputmode]="key === 'code' ? 'numeric' : null"
+              [attr.autocomplete]="
+                key === 'password' && newPassword() ? 'new-password' : autocomplete[key]
+              "
+              [attr.aria-invalid]="invalid"
+              [attr.aria-describedby]="
+                invalid
+                  ? key + '-error'
+                  : key === 'password' && newPassword()
+                    ? 'password-hint'
+                    : null
+              "
+            />
+            @if (key === 'password') {
+              <button
+                type="button"
+                (click)="reveal.set(!reveal())"
+                [attr.aria-label]="reveal() ? 'Hide password' : 'Show password'"
+              >
+                {{ reveal() ? 'Hide' : 'Show' }}
+              </button>
+            }
+          </div>
+          @if (invalid) {
+            <p class="error" [id]="key + '-error'">{{ field.errors()[0]?.message }}</p>
+          } @else if (key === 'password' && newPassword()) {
+            <p id="password-hint">Use 12 to 128 characters.</p>
+          }
+        }
+        @if (mode() === 'login') {
+          <a class="forgot" routerLink="/forgot-password">Forgot password?</a>
+        }
+        @if (auth.error()) {
+          <p class="error" role="alert">{{ auth.error() }}</p>
+        }
+        <button matButton="filled" type="submit" [disabled]="auth.busy()">
+          {{ auth.busy() ? 'Please wait…' : layout().action }}
+        </button>
+      </form>
+    }
+    <div class="links">
+      @switch (mode()) {
+        @case ('login') {
+          <span>New to Ecom? <a routerLink="/register">Create account</a></span
+          ><a routerLink="/verify-email">Verify email</a>
+        }
+        @case ('challenge') {
+          <button type="button" (click)="restart()">Back to sign in</button>
+        }
+        @case ('verify-email') {
+          @if (!auth.success()) {
+            <a routerLink="/resend-verification">Send a new code</a>
+          }
+        }
+        @case ('forgot-password') {
+          <a routerLink="/reset-password">Enter reset code</a>
+        }
+        @case ('resend-verification') {
+          <a routerLink="/verify-email">Enter verification code</a>
+        }
+        @case ('reset-password') {
+          @if (!auth.success()) {
+            <a routerLink="/forgot-password">Request another code</a>
+          }
+        }
+      }
+      @if (mode() !== 'login' && mode() !== 'challenge') {
+        <a routerLink="/login">Sign in</a>
+      }
+    </div>
+  </div>
+</section>

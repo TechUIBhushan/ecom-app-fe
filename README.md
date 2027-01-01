@@ -1,6 +1,6 @@
 # ecom-app-fe
 
-Angular 22 SSR storefront. The Phase 1 entry point redirects to /status. The server renders the page shell and Angular checks the API from the browser after hydration so each visit shows fresh results.
+Angular 22 SSR storefront. The entry point redirects to /status. The server renders the page shell and Angular checks the API from the browser after hydration so each visit shows fresh results.
 
 ## Local development
 
@@ -13,9 +13,13 @@ npm start
 
 Open http://localhost:4200. The development and production servers both forward /api/v1 to API_URL (default http://localhost:3000/api/v1). Set API_URL in the server environment to change the upstream. Direct cross-origin development requests require WEB_ORIGIN=http://localhost:4200 in ecom-api. The browser uses the same-origin proxy by default.
 
+## Browser sessions
+
+Use HTTPS or localhost for Secure cookies. Start at /register, then copy the verification code from Mailpit. Sign in at /login. The browser keeps access credentials in the NgRx store only. On reload the app uses the same-origin refresh endpoint with the X-XSRF-TOKEN header. The server rotates both cookies. Session restoration runs in the browser, and the protected /account page uses client rendering.
+
 ## API contract
 
-Run `npm run generate` against the backend with the typed health and readiness responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
+Run `npm run generate` against the backend with the typed system and authentication responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
 
 ## Verification
 
@@ -29,7 +33,7 @@ npm run e2e
 LIVE_API=1 npm run e2e
 ```
 
-Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
+Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker and Mailpit on port 8025. It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
 
 ### Manual accessibility checklist
 

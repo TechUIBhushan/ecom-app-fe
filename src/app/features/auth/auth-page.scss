@@ -1,0 +1,113 @@
+@use '../../../styles/tokens';
+.panel {
+  @include tokens.frame(58rem);
+  display: grid;
+  overflow: hidden;
+  @include tokens.desktop {
+    grid-template-columns: 44% 1fr;
+    min-height: 33rem;
+  }
+}
+.art {
+  background: #defaec;
+  display: none;
+  place-items: center;
+  @include tokens.desktop {
+    display: grid;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+.body {
+  padding: clamp(1.15rem, 4vw, 3.5rem);
+  align-self: center;
+  min-width: 0;
+}
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+}
+p {
+  color: var(--muted);
+  margin-top: 0.65rem;
+}
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block: 0.6rem 1.6rem;
+}
+label,
+a,
+button {
+  font-weight: 650;
+  font-size: 0.95rem;
+}
+label {
+  margin: 1.1rem 0 0.35rem;
+}
+.control {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--muted);
+  border-radius: 0.75rem;
+  &:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: none;
+  font: inherit;
+  color: inherit;
+  outline: none;
+  background: transparent;
+}
+input[aria-invalid='true'] {
+  box-shadow: inset 0 -2px var(--danger);
+}
+a {
+  display: inline-block;
+  min-height: 1.6rem;
+}
+button[type='button'] {
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.7rem;
+}
+button[type='submit'] {
+  margin-top: 1.5rem;
+  min-height: 3rem;
+  font-size: 1rem;
+}
+.forgot {
+  justify-self: end;
+  margin-top: 0.75rem;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.error {
+  color: var(--danger);
+}
+.success {
+  padding: 1rem;
+  background: var(--tint);
+  color: var(--accent);
+  margin-block: 1.5rem;
+  border-radius: 0.8rem;
+}
+form p {
+  font-size: 0.9rem;
+}
