@@ -7,5 +7,6 @@ export interface HealthResponse {
   };
   meta: {
     requestId: string;
+    nextCursor?: string | null;
   };
 }

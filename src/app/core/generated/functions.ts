@@ -21,6 +21,18 @@ export type { PostResetPassword$Params as PostResetPassword$Params } from './fn/
 export { postResetPassword as postResetPassword } from './fn/auth/post-reset-password';
 export type { PostTwoFactorVerify$Params as PostTwoFactorVerify$Params } from './fn/auth/post-two-factor-verify';
 export { postTwoFactorVerify as postTwoFactorVerify } from './fn/auth/post-two-factor-verify';
+export type { GetStores$Params as GetStores$Params } from './fn/catalog/get-stores';
+export { getStores as getStores } from './fn/catalog/get-stores';
+export type { GetStoresById$Params as GetStoresById$Params } from './fn/catalog/get-stores-by-id';
+export { getStoresById as getStoresById } from './fn/catalog/get-stores-by-id';
+export type { GetCategories$Params as GetCategories$Params } from './fn/catalog/get-categories';
+export { getCategories as getCategories } from './fn/catalog/get-categories';
+export type { GetBrands$Params as GetBrands$Params } from './fn/catalog/get-brands';
+export { getBrands as getBrands } from './fn/catalog/get-brands';
+export type { GetProducts$Params as GetProducts$Params } from './fn/catalog/get-products';
+export { getProducts as getProducts } from './fn/catalog/get-products';
+export type { GetProductsById$Params as GetProductsById$Params } from './fn/catalog/get-products-by-id';
+export { getProductsById as getProductsById } from './fn/catalog/get-products-by-id';
 export type { GetHealth$Params as GetHealth$Params } from './fn/system/get-health';
 export { getHealth as getHealth } from './fn/system/get-health';
 export type { GetReady$Params as GetReady$Params } from './fn/system/get-ready';

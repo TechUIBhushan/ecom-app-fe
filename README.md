@@ -1,6 +1,6 @@
 # ecom-app-fe
 
-Angular 22 SSR storefront. The entry point redirects to /status. The server renders the page shell and Angular checks the API from the browser after hydration so each visit shows fresh results.
+Angular 22 SSR storefront. The home page, /products, /products/:id and /stores/:storeId render live ecom-api data on the server and hydrate in the browser. Product search, filters, ordering and cursor pagination use the URL. System checks remain available at /status.
 
 ## Local development
 
@@ -19,7 +19,7 @@ Use HTTPS or localhost for Secure cookies. Start at /register, then copy the ver
 
 ## API contract
 
-Run `npm run generate` against the backend with the typed system and authentication responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
+Run `npm run generate` against the backend with the typed system, catalog and authentication responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
 
 ## Verification
 
@@ -33,7 +33,7 @@ npm run e2e
 LIVE_API=1 npm run e2e
 ```
 
-Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker and Mailpit on port 8025. It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
+Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker, Mailpit on port 8025 and an isolated database with the full storefront seed from ecom-api (SEED_CATALOG=true with OWNER_PASSWORD and CUSTOMER_PASSWORD). It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
 
 ### Manual accessibility checklist
 

@@ -10,8 +10,12 @@ function authPage(mode: Exclude<Mode, 'challenge'>, title: string): Route {
     loadComponent: () => import('./features/auth/auth-page').then((m) => m.AuthPage),
   };
 }
+const catalog = () => import('./features/catalog/catalog-page').then((m) => m.CatalogPage);
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'status' },
+  { path: '', pathMatch: 'full', title: 'Ecom · Home', loadComponent: catalog },
+  { path: 'products', title: 'Shop all · Ecom', loadComponent: catalog },
+  { path: 'products/:id', title: 'Product · Ecom', loadComponent: catalog },
+  { path: 'stores/:storeId', title: 'Store · Ecom', loadComponent: catalog },
   {
     path: 'status',
     title: 'System status · Ecom',

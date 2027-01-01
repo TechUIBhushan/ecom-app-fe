@@ -16,7 +16,7 @@ for (const width of [320, 1440]) {
         }),
       );
     }
-    const response = await page.goto('/');
+    const response = await page.goto('/status');
     expect(response?.headers()['content-security-policy']).toContain("script-src 'self'");
     expect(await response?.text()).toContain('System status');
     await expect(page.getByRole('heading', { name: 'All systems operational' })).toBeVisible();

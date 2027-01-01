@@ -1,3 +1,4 @@
+import { provideApiConfiguration } from './core/generated/api-configuration';
 import {
   ApplicationConfig,
   CSP_NONCE,
@@ -18,7 +19,7 @@ function requestNonce() {
     const headers = new Headers(response.headers);
     headers.set(
       'Content-Security-Policy',
-      `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
+      `default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`,
     );
     response.headers = headers;
   }
@@ -29,6 +30,7 @@ function requestNonce() {
 
 const serverConfig: ApplicationConfig = {
   providers: [
+    provideApiConfiguration(process.env['API_URL'] ?? 'http://localhost:3000/api/v1'),
     provideServerRendering(withRoutes(serverRoutes)),
     { provide: CSP_NONCE, useFactory: requestNonce },
   ],

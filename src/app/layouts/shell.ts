@@ -6,6 +6,7 @@ import {
   ChangeDetectionStrategy,
   inject,
   viewChild,
+  computed,
   ElementRef,
 } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -25,6 +26,22 @@ import { Theme } from '../core/theme';
         <a routerLink="/" class="brand"
           ><span aria-hidden="true"><i class="icon shopping-bag"></i></span>Ecom</a
         >
+        <a class="shop" routerLink="/products">Shop all</a>
+        <form role="search" (submit)="$event.preventDefault(); search(term.value)">
+          <i class="icon search" aria-hidden="true"></i>
+          <input
+            #term
+            type="search"
+            name="q"
+            aria-label="Search products"
+            maxlength="100"
+            placeholder="Search products"
+            [value]="query()"
+          />
+          <button aria-label="Submit search">
+            <i class="icon arrow-right" aria-hidden="true"></i>
+          </button>
+        </form>
         <nav aria-label="Account">
           @if (auth.user()) {
             <a routerLink="/account">My account</a>
@@ -59,6 +76,12 @@ export class Shell {
   }
   protected readonly theme = inject(Theme);
   private readonly router = inject(Router);
+  protected readonly query = computed(
+    () => this.router.lastSuccessfulNavigation()?.finalUrl?.queryParams['q'] ?? '',
+  );
+  protected search(value: string) {
+    void this.router.navigate(['/products'], { queryParams: { q: value.trim() || null } });
+  }
   private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
   protected focusContent() {
     if (this.router.navigated) this.content().nativeElement.focus({ preventScroll: true });
