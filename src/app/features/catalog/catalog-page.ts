@@ -85,20 +85,23 @@ export class CatalogPage {
   protected readonly auth = inject(AuthStore);
   protected readonly catalog = inject(CatalogStore);
   private readonly router = inject(Router);
-  protected readonly selected = linkedSignal(() => this.catalog.data()?.product?.variants[0]);
+  protected readonly selected = linkedSignal(() => this.catalog.data()?.product?.variants?.[0]);
   protected readonly imageIndex = linkedSignal({
     source: () => this.catalog.data()?.product,
     computation: () => 0,
   });
   protected readonly cards = computed(() => {
     const data = this.catalog.data();
-    return data?.items.map((product) => ({
-      product,
-      shop: data.shop ?? data.stores.find((shop) => shop.id === product.store),
-      price: product.variants.length ? Math.min(...product.variants.map((row) => row.price)) : null,
-      available: product.variants.some((row) => row.inStock),
-      onlyVariant: product.variants.length === 1 ? product.variants[0] : undefined,
-    }));
+    return data?.items.map((product) => {
+      const variants = product.variants ?? [];
+      return {
+        product,
+        shop: data.shop ?? data.stores.find((shop) => shop.id === product.store),
+        price: variants.length ? Math.min(...variants.map((row) => row.price)) : null,
+        available: variants.some((row) => row.inStock),
+        onlyVariant: variants.length === 1 ? variants[0] : undefined,
+      };
+    });
   });
   constructor() {
     this.catalog.load();
