@@ -1,6 +1,7 @@
 import { expect, test, type Page, type APIRequestContext } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
+import { checkPanel, panelLogin } from './panel';
 
 export async function verifyCustomerOrders(
   page: Page,
@@ -44,7 +45,7 @@ export async function verifyCustomerOrders(
   await link('View order');
   const { data: order } = await (await orderResponse).json();
   const base = '/api/v1/stores/' + order.store;
-  const storeOrder = base + '/orders/' + order.id;
+  const storePath = '/panel/' + order.store;
   const stock = async () => {
     const response = await request.get(base + '/inventory/' + order.lines[0].variant, { headers });
     expect(response.status()).toBe(200);
@@ -56,22 +57,29 @@ export async function verifyCustomerOrders(
     );
   };
   const before = await stock();
-  expect(
-    (await request.patch(storeOrder + '/status', { headers, data: { status: 'PACKED' } })).status(),
-  ).toBe(200);
+  const sellerContext = await page
+    .context()
+    .browser()!
+    .newContext({ baseURL: new URL(page.url()).origin, reducedMotion: 'reduce' });
+  const seller = await sellerContext.newPage();
+  await panelLogin(seller, 'owner@example.test', ownerPassword, storePath + '/orders');
+  const action = (name: string) => seller.getByRole('button', { name, exact: true }).click();
+  await seller.getByRole('combobox', { name: 'Status', exact: true }).selectOption('CONFIRMED');
+  await seller.getByRole('link', { name: 'Order ' + order.id }).click();
+  await action('Mark packed');
+  await expect(seller.getByLabel('Carrier')).toBeVisible();
+  await checkPanel(seller, 'pack-mobile');
   const tracking = randomUUID();
-  const shipment = await request.post(storeOrder + '/shipments', {
-    headers,
-    data: { provider: 'Local', tracking },
-  });
-  expect(shipment.status()).toBe(201);
-  const {
-    data: { id },
-  } = await shipment.json();
+  await seller.getByLabel('Carrier').fill('Local');
+  await seller.getByLabel('Tracking number').fill(tracking);
+  await action('Dispatch order');
+  await expect(seller.getByText(new RegExp(tracking))).toBeVisible();
+  await seller.reload();
   for (const status of ['IN_TRANSIT', 'DELIVERED']) {
-    expect(
-      (await request.patch(base + '/shipments/' + id, { headers, data: { status } })).status(),
-    ).toBe(200);
+    await action(status === 'IN_TRANSIT' ? 'Mark in transit' : 'Mark delivered');
+    await expect(
+      seller.getByText(status === 'IN_TRANSIT' ? /In Transit ·/ : /Delivered ·/),
+    ).toBeVisible();
     await click('Refresh status');
     await expect(
       page.getByText(new RegExp(status === 'IN_TRANSIT' ? 'In Transit' : 'Delivered ·')),
@@ -93,6 +101,23 @@ export async function verifyCustomerOrders(
   await click('Refund details');
   await expect(page.getByText(/Refund · Not Requested/)).toBeVisible();
   await check();
+  await seller.getByRole('link', { name: 'Returns', exact: true }).click();
+  const row = seller.locator('article').filter({ hasText: order.id });
+  const decide = (name: string) => row.getByRole('button', { name }).click();
+  await decide('Approve return');
+  await expect(row.getByText('Approved', { exact: true })).toBeVisible();
+  await seller.reload();
+  await decide('Receive for inspection');
+  await expect(row.getByText('Received', { exact: true })).toBeVisible();
+  await checkPanel(seller);
+  await decide('Issue refund');
+  await expect(row.getByText(/Refund · (Pending|Settled)/)).toBeVisible();
+  await seller.reload();
+  await expect(row.getByText(/Refund · (Pending|Settled)/)).toBeVisible();
+  await sellerContext.close();
+  await page.reload();
+  await click('Refund details');
+  await expect(page.getByText(/Refund · (Pending|Settled)/)).toBeVisible();
   await link('Order ' + order.id);
   await expect(page.getByText('View returns')).toBeVisible();
   await link(order.lines[0].name);

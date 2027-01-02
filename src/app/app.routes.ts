@@ -45,6 +45,11 @@ export const routes: Routes = [
   authPage('verify-email', 'Verify email'),
   authPage('resend-verification', 'Resend verification'),
   {
+    path: 'panel',
+    canActivate: [requireAccess()],
+    loadChildren: () => import('./features/panel/panel.routes').then((m) => m.panelRoutes),
+  },
+  {
     path: 'account',
     title: 'My account · Ecom',
     canActivate: [requireAccess()],

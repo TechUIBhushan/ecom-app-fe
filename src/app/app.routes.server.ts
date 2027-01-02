@@ -6,6 +6,7 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client as const,
   })),
   { path: 'account/**', renderMode: RenderMode.Client },
+  { path: 'panel/**', renderMode: RenderMode.Client },
   {
     path: '**',
     renderMode: RenderMode.Server,

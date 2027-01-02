@@ -4,5 +4,6 @@
 export { AuthService } from './services/auth.service';
 export { CustomerService } from './services/customer.service';
 export { CheckoutService } from './services/checkout.service';
+export { PanelService } from './services/panel.service';
 export { CatalogService } from './services/catalog.service';
 export { SystemService } from './services/system.service';

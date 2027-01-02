@@ -28,6 +28,7 @@ import { AccountActions, ActionStatus, LoadStatus } from './account-data';
           }
         </div>
         <p>{{ user.email }}</p>
+        <small>User ID · {{ user.id }}</small>
         <p class="muted">
           Member since {{ user.createdAt | date: 'MMM y' }} · Two-factor authentication
           {{ user.twoFactorEnabled ? 'on' : 'off' }}

@@ -1,0 +1,132 @@
+@let item = product();
+<article class="panel" animate.enter="enter">
+  <div class="row between">
+    <h2>{{ item.name }}</h2>
+    @if (store.shop().status === 'ACTIVE') {
+      <a [routerLink]="['/products', item.id]">View product</a>
+    }
+  </div>
+  <p>{{ item.description }}</p>
+  <small>Tax {{ item.taxBps / 100 }}%</small>
+  @if (store.manage()) {
+    @if (editing()) {
+      <app-product-editor
+        [initial]="item"
+        (saved)="edit($event)"
+        (cancelled)="editing.set(false)"
+      />
+    } @else {
+      <div class="row">
+        <button matButton="outlined" (click)="editing.set(true)">Edit product</button
+        ><button matButton class="danger" [disabled]="actions.busy()" (click)="archive()">
+          Archive product
+        </button>
+      </div>
+    }
+  }
+  <div class="row">
+    @for (photo of item.images; track photo.id) {
+      <div>
+        @if (store.shop().status === 'ACTIVE') {
+          <img [ngSrc]="photo.url" [alt]="photo.alt ?? item.name" width="88" height="88" />
+        } @else {
+          <p>{{ photo.alt || 'Product image' }}</p>
+        }
+        @if (store.manage()) {
+          <button
+            matButton
+            class="danger"
+            [disabled]="actions.busy()"
+            (click)="removeImage(photo.id)"
+            [attr.aria-label]="'Remove image ' + ($index + 1)"
+          >
+            Remove
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (store.manage() && item.images.length < 10) {
+    <details>
+      <summary>Add image</summary>
+      <form
+        #imageForm
+        (submit)="$event.preventDefault(); upload(file.files?.[0], alt.value, imageForm)"
+      >
+        <label
+          >Product image<input #file type="file" required accept="image/jpeg,image/png,image/webp"
+        /></label>
+        <small>Still JPEG, PNG or WebP. Up to 2 MiB and 16 megapixels.</small>
+        <label>Image description<input #alt required maxlength="200" pattern=".*\S.*" /></label>
+        <div><button matButton="outlined" [disabled]="actions.busy()">Upload image</button></div>
+      </form>
+    </details>
+  }
+  <div class="row between">
+    <h3>Variants</h3>
+    @if (store.manage()) {
+      <button matButton="outlined" (click)="variant.set(null)">Add variant</button>
+    }
+  </div>
+  @if (variant() !== undefined && store.manage()) {
+    <form
+      (submit)="$event.preventDefault(); saveVariant(sku.value, label.value, price.valueAsNumber)"
+    >
+      <div class="grid">
+        <label>SKU<input #sku required maxlength="120" [value]="variant()?.sku ?? ''" /></label>
+        <label
+          >Variant label<input #label required maxlength="120" [value]="variant()?.label ?? ''"
+        /></label>
+        <label
+          >Price (₹)<input
+            #price
+            type="number"
+            required
+            min="0"
+            max="999999999999"
+            step="0.01"
+            [value]="variant() ? variant()!.price / 100 : ''"
+        /></label>
+      </div>
+      <div class="row">
+        <button matButton="filled" [disabled]="actions.busy()">Save variant</button
+        ><button matButton type="button" (click)="variant.set(undefined)">Cancel</button>
+      </div>
+    </form>
+  }
+  @for (option of item.variants; track option.id) {
+    <div class="item">
+      <div class="row between">
+        <strong>{{ option.label }} · {{ option.sku }}</strong
+        ><span>{{ option.price / 100 | currency: 'INR' }}</span>
+      </div>
+      <div class="row">
+        <span class="muted">{{ option.inStock ? 'In stock' : 'Out of stock' }}</span>
+        @if (store.manage()) {
+          <button
+            matButton
+            [attr.aria-expanded]="adjusting() === option.id"
+            (click)="adjusting.set(adjusting() === option.id ? '' : option.id)"
+          >
+            Manage stock
+          </button>
+          <button matButton (click)="variant.set(option)">Edit variant</button>
+          <button
+            matButton
+            class="danger"
+            [disabled]="actions.busy()"
+            (click)="removeVariant(option.id)"
+          >
+            Archive variant
+          </button>
+        }
+      </div>
+      @if (store.manage() && adjusting() === option.id) {
+        <app-stock-form [variantId]="option.id" (changed)="changed.emit()" />
+      }
+    </div>
+  } @empty {
+    <p class="muted">No variants yet.</p>
+  }
+  <app-action-status />
+</article>

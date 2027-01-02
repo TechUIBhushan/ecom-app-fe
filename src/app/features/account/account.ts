@@ -38,6 +38,7 @@ import { AuthService } from '../../core/generated/services/auth.service';
           <a routerLink="sessions" routerLinkActive="current" ariaCurrentWhenActive="page"
             >Sessions</a
           >
+          <a routerLink="/panel">Store panel</a>
         </nav>
         @if (failed()) {
           <p role="alert">Could not sign out. Check your connection and try again.</p>

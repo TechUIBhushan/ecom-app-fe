@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { apiErrorCode } from '../../core/api-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthStore } from '../../core/auth/auth-store';
@@ -24,16 +25,7 @@ export interface Fields {
 
 function errorMessage(error: unknown) {
   if (error instanceof HttpErrorResponse) {
-    // Generated operations with a 204 response receive error bodies as text.
-    let body = error.error;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body);
-      } catch {
-        body = null;
-      }
-    }
-    switch (body?.error?.code) {
+    switch (apiErrorCode(error)) {
       case 'INVALID_CREDENTIALS':
         return 'Check your email and password and try again.';
       case 'VERIFY_EMAIL_FIRST':
@@ -85,7 +77,7 @@ export class AuthFacade {
   private destination() {
     const next = this.route.snapshot.queryParamMap.get('next');
     return next &&
-      /^\/(cart|checkout|account(?:\/(?:addresses|notifications|sessions|wishlist|reviews|returns|orders(?:\/[a-f0-9]{24}(?:\/invoice)?)?))?|products\/[a-f0-9]{24}|payment\/[a-f0-9]{24})$/.test(
+      /^\/(cart|checkout|panel(?:\/[a-f0-9]{24}\/(?:dashboard|products|inventory|warehouses|orders(?:\/[a-f0-9]{24})?|returns|coupons|staff|settings))?|account(?:\/(?:addresses|notifications|sessions|wishlist|reviews|returns|orders(?:\/[a-f0-9]{24}(?:\/invoice)?)?))?|products\/[a-f0-9]{24}|payment\/[a-f0-9]{24})$/.test(
         next,
       )
       ? next

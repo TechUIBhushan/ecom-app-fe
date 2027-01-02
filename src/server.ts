@@ -13,7 +13,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 app.disable('x-powered-by');
-app.use(['/account', '/cart', '/checkout', '/payment'], (_req, res, next) => {
+app.use(['/account', '/cart', '/checkout', '/payment', '/panel'], (_req, res, next) => {
   res.set(
     'Content-Security-Policy',
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",

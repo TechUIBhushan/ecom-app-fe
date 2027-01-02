@@ -1,0 +1,134 @@
+<div class="row between">
+  <h1>Inventory</h1>
+  <button matButton="outlined" (click)="history.set(!history())">
+    {{ history() ? 'Show balances' : 'Stock movements' }}
+  </button>
+</div>
+<app-load-state [source]="locations" />
+<div class="row">
+  @if (locations.hasValue()) {
+    <label
+      >Filter by warehouse<select #warehouseFilter (change)="filter(warehouseFilter.value, low())">
+        <option value="">All warehouses</option>
+        @for (location of locations.value(); track location.id) {
+          <option [value]="location.id">{{ location.name }}</option>
+        }
+      </select></label
+    >
+  }
+  @if (!history()) {
+    <label
+      >Stock level<select
+        #level
+        [value]="low() ? 'low' : 'all'"
+        (change)="filter(warehouse(), level.value === 'low')"
+      >
+        <option value="all">All stock</option>
+        <option value="low">Low stock</option>
+      </select></label
+    >
+  }
+</div>
+@if (history()) {
+  @for (id of [warehouse()]; track id) {
+    <app-movements [warehouse]="id" />
+  }
+} @else {
+  @if (store.manage()) {
+    <p>To stock a new variant, choose Manage stock in <a routerLink="../products">Products</a>.</p>
+  }
+  <app-action-status />
+  <app-load-state [source]="feed.data" />
+  @if (feed.data.hasValue()) {
+    @for (item of feed.data.value().data; track item.id) {
+      <article class="panel">
+        <div class="row between">
+          <h2>{{ item.variantName || item.variant }}</h2>
+          @if (item.available <= item.threshold) {
+            <span class="pill">Low stock</span>
+          }
+        </div>
+        <p class="muted">{{ item.warehouseName || item.warehouse }}</p>
+        <dl>
+          <dt>Available</dt>
+          <dd>{{ item.available }}</dd>
+          <dt>Reserved</dt>
+          <dd>{{ item.reserved }}</dd>
+          <dt>Inspection</dt>
+          <dd>{{ item.inspection }}</dd>
+          <dt>Reorder point</dt>
+          <dd>{{ item.threshold }}</dd>
+        </dl>
+        @if (store.manage()) {
+          <div>
+            <button
+              matButton="outlined"
+              [attr.aria-expanded]="adjusting() === item.id"
+              (click)="adjusting.set(adjusting() === item.id ? '' : item.id)"
+            >
+              Adjust stock
+            </button>
+          </div>
+          @if (adjusting() === item.id) {
+            <app-stock-form
+              [variantId]="item.variant"
+              [warehouseId]="item.warehouse"
+              [inspection]="item.inspection"
+              (changed)="feed.data.reload()"
+            />
+          }
+          <details>
+            <summary>Edit reorder point</summary>
+            <form
+              class="row"
+              (submit)="$event.preventDefault(); threshold(item, point.valueAsNumber)"
+            >
+              <label
+                >Reorder point<input
+                  #point
+                  type="number"
+                  min="0"
+                  required
+                  [value]="item.threshold" /></label
+              ><button matButton="outlined" [disabled]="actions.busy()">Save threshold</button>
+            </form>
+          </details>
+          @if (locations.hasValue() && locations.value().length > 1 && item.available > 0) {
+            <details>
+              <summary>Transfer stock</summary>
+              <form
+                #transferForm
+                (submit)="
+                  $event.preventDefault();
+                  transfer(item, destination.value, units.valueAsNumber, transferForm)
+                "
+              >
+                <div class="grid">
+                  <label
+                    >Destination<select #destination required>
+                      <option value="">Choose warehouse</option>
+                      @for (location of locations.value(); track location.id) {
+                        @if (location.id !== item.warehouse) {
+                          <option [value]="location.id">{{ location.name }}</option>
+                        }
+                      }
+                    </select></label
+                  >
+                  <label
+                    >Units<input #units required type="number" min="1" [max]="item.available"
+                  /></label>
+                </div>
+                <div>
+                  <button matButton="filled" [disabled]="actions.busy()">Transfer units</button>
+                </div>
+              </form>
+            </details>
+          }
+        }
+      </article>
+    } @empty {
+      <p>No matching balances.</p>
+    }
+  }
+  <app-pager [feed]="feed" />
+}
