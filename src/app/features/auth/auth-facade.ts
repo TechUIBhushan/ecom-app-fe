@@ -1,10 +1,13 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { apiErrorCode } from '../../core/api-error';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { AuthStore } from '../../core/auth/auth-store';
+import { AuthStore, Session } from '../../core/auth/auth-store';
 import { AuthService } from '../../core/generated/services/auth.service';
+import { CustomerService } from '../../core/generated/services/customer.service';
+import type { GetProfileResponse } from '../../core/generated/models/get-profile-response';
+import { environment } from '../../../environments/environment';
 import { SessionManager } from '../../core/auth/session-manager';
 
 export type Mode =
@@ -52,6 +55,7 @@ function errorMessage(error: unknown) {
 @Injectable()
 export class AuthFacade {
   private readonly api = inject(AuthService);
+  private readonly http = inject(HttpClient);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly store = inject(AuthStore);
@@ -84,6 +88,25 @@ export class AuthFacade {
       : '/account';
   }
 
+  private async resolveSession(data: Session): Promise<Session> {
+    if (data.user) return data;
+    const { data: profile } = await firstValueFrom(
+      this.http.get<GetProfileResponse>(environment.apiUrl + CustomerService.GetProfilePath, {
+        headers: { Authorization: 'Bearer ' + data.accessToken },
+      }),
+    );
+    return {
+      ...data,
+      user: {
+        id: profile.id,
+        name: profile.name,
+        email: profile.email,
+        roles: profile.roles ?? [],
+        permissions: [],
+      },
+    };
+  }
+
   private async perform(mode: Mode, { email, password, name, token, code }: Fields) {
     switch (mode) {
       case 'login': {
@@ -93,7 +116,7 @@ export class AuthFacade {
           this.challenge.set(data.challengeToken);
           return;
         }
-        this.store.setSession(data);
+        this.store.setSession(await this.resolveSession(data));
         await this.router.navigateByUrl(this.destination());
         return;
       }
@@ -102,7 +125,7 @@ export class AuthFacade {
           this.api.postTwoFactorVerify({ body: { code, challengeToken: this.challenge() } }),
         );
         if (!('accessToken' in data)) throw new Error('Missing session');
-        this.store.setSession(data);
+        this.store.setSession(await this.resolveSession(data));
         await this.router.navigateByUrl(this.destination());
         return;
       }
