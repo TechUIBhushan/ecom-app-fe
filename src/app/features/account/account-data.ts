@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
+import { apiErrorCode } from '../../core/api-error';
 import { MatButtonModule } from '@angular/material/button';
 import { Observable, firstValueFrom, timeout } from 'rxjs';
 
@@ -21,7 +22,23 @@ interface LoadState {
 
 function problem(error: unknown, fallback: string) {
   if (!(error instanceof HttpErrorResponse)) return fallback;
-  switch (error.error?.error?.code) {
+  switch (apiErrorCode(error)) {
+    case 'USER_NOT_FOUND':
+      return 'Check the user ID and make sure the account has a verified email.';
+    case 'ALREADY_OWNER':
+      return 'The owner already has full access.';
+    case 'STORE_SUSPENDED':
+      return 'This store is suspended. Changes are disabled.';
+    case 'STOCK_EXISTS':
+    case 'WAREHOUSE_IN_USE':
+    case 'STORE_IN_USE':
+      return 'Check for remaining products, inventory, open orders or returnable units before removing this record.';
+    case 'IMAGE_LIMIT':
+      return 'Remove an image before adding another. Each product can have ten images.';
+    case 'INVALID_IMAGE':
+      return 'Choose a still JPEG, PNG or WebP image up to 16 megapixels.';
+    case 'REFUND_ALREADY_REQUESTED':
+      return 'A refund is already on file. Refresh to see its status.';
     case 'RETURN_INELIGIBLE':
       return 'Returns are available for seven days after delivery.';
     case 'REVIEW_EXISTS':
@@ -37,11 +54,14 @@ function problem(error: unknown, fallback: string) {
     case 'STALE_CART':
       return 'Your bag changed. Check your bag and retry.';
     case 'INSUFFICIENT_STOCK':
+      return 'There aren’t enough units available. Refresh and check the quantity.';
     case 'UNAVAILABLE_LINE':
       return 'Some items are unavailable. Check your bag before trying again.';
   }
   if (error.status === 401) return 'Your session ended. Sign in again.';
+  if (error.status === 403) return 'Your role does not allow this action.';
   if (error.status === 404) return 'This item is no longer available.';
+  if (error.status === 413) return 'Choose a smaller file.';
   if (error.status === 409 && error.url?.endsWith('/wishlist/items'))
     return 'This product is already on your wishlist.';
   if (error.status === 409)

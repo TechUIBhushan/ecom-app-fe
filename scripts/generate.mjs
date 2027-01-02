@@ -21,7 +21,8 @@ for (const [path, methods] of Object.entries(spec.paths)) {
     '/brands',
   ].includes(path);
   for (const [method, operation] of Object.entries(methods)) {
-    const typed = operation.operationId && ['checkout', 'customer'].includes(operation.tags?.[0]);
+    const typed =
+      operation.operationId && ['checkout', 'customer', 'panel'].includes(operation.tags?.[0]);
     if (!typed && !((system || catalog) && method === 'get') && !(auth && method === 'post'))
       continue;
     const name = path
@@ -46,8 +47,16 @@ for (const [path, methods] of Object.entries(spec.paths)) {
     (paths[path] ??= {})[method] = operation;
   }
 }
-if (!paths['/auth/login'] || !paths['/products'] || !paths['/cart'] || !paths['/users/me/reviews'])
-  throw new Error('The API must expose authentication, catalog, checkout and customer schemas');
+if (
+  !paths['/auth/login'] ||
+  !paths['/products'] ||
+  !paths['/cart'] ||
+  !paths['/users/me/reviews'] ||
+  !paths['/users/me/stores']
+)
+  throw new Error(
+    'The API must expose authentication, catalog, checkout, customer and store panel schemas',
+  );
 spec.paths = paths;
 spec.components.schemas = schemas;
 new NgOpenApiGen(spec, {

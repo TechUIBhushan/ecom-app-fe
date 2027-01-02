@@ -19,7 +19,7 @@ Use HTTPS or localhost for Secure cookies. Start at /register, then copy the ver
 
 ## API contract
 
-Run `npm run generate` against the backend with the typed system, authentication, catalog, checkout and customer responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
+Run `npm run generate` against the backend with the typed system, authentication, catalog, checkout, customer and store panel responses. OPENAPI_URL defaults to http://localhost:3000/openapi.json. The generator selects the operations consumed by the app and fails if a response schema is missing. Extend the selection alongside each feature and commit regenerated output. Keep API calls in repositories and presentation state in facades.
 
 ## Verification
 
@@ -33,7 +33,7 @@ npm run e2e
 LIVE_API=1 ECOM_API_DIR=/path/to/ecom-api npm run e2e
 ```
 
-Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker, Mailpit on port 8025 and an isolated database with the full storefront seed from ecom-api (SEED_CATALOG=true with OWNER_PASSWORD and CUSTOMER_PASSWORD). It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. The checkout test uses the backend’s local payment simulator. Enable it for the local API and worker with the same `LOCAL_PROVIDER_KEY`, and point `ECOM_API_DIR` at the built backend checkout. Set `PAYMENT_SIMULATOR_PORT` if the backend port differs from 3000. Export the seed’s `OWNER_PASSWORD` for Playwright to extend checkout through invoice viewing, cancellation, shipping, stock reduction, returns, reviews, notification updates and reorder. The test uses the store API for fulfillment. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
+Playwright starts the production server on port 4000. The first run isolates the browser from service availability using test-only responses. The second requires the live API, worker, Mailpit on port 8025 and an isolated database with the full storefront seed from ecom-api (SEED_CATALOG=true with OWNER_PASSWORD and CUSTOMER_PASSWORD). It registers a unique local test customer and exercises verification, login, refresh rotation, logout and password reset. The checkout test uses the backend’s local payment simulator. Enable it for the local API and worker with the same `LOCAL_PROVIDER_KEY`, and point `ECOM_API_DIR` at the built backend checkout. Set `PAYMENT_SIMULATOR_PORT` if the backend port differs from 3000. Export the seed’s `OWNER_PASSWORD` for Playwright to extend checkout through invoice viewing, cancellation, shipping, stock reduction, returns, reviews, notification updates and reorder. A second browser session uses the store panel to dispatch the order, update tracking and process a return. Export `CUSTOMER_PASSWORD` too to exercise store creation, stock transfers, media, coupons, staff permissions and store deletion. Run `npm run serve:ssr:ecom-app-fe` to serve the production build directly.
 
 ### Manual accessibility checklist
 

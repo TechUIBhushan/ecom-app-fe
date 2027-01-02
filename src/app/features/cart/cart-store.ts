@@ -1,6 +1,7 @@
 import { CustomerService } from '../../core/generated/services/customer.service';
 import { computed, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { apiErrorCode } from '../../core/api-error';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom, Observable, timeout, switchMap, EMPTY } from 'rxjs';
 import { CheckoutService } from '../../core/generated/services/checkout.service';
@@ -12,15 +13,7 @@ export async function result<T>(request: Observable<T>) {
 }
 
 export function failureMessage(error: unknown, fallback: string) {
-  let body = error instanceof HttpErrorResponse ? error.error : null;
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch {
-      body = null;
-    }
-  }
-  switch (body?.error?.code) {
+  switch (apiErrorCode(error)) {
     case 'INELIGIBLE_COUPON':
       return 'That coupon is unavailable for this store or order.';
     case 'COUPON_UNAVAILABLE':
